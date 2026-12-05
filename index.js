@@ -1,32 +1,51 @@
-// index.js
-// The starting point of our server.
-
-require("dotenv").config(); // loads values from the .env file
+require("dotenv").config();
 
 const express = require("express");
+const swaggerUi = require("swagger-ui-express");
+const swaggerJsdoc = require("swagger-jsdoc");
 const connectDB = require("./config/db");
 const productRoutes = require("./routes/productroutes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Lets the server read JSON sent in a request body
 app.use(express.json());
 
-// Home page
+const swaggerOptions = {
+  definition: {
+    openapi: "3.0.0",
+    info: {
+      title: "Amuro Product Management API",
+      version: "1.0.0",
+      description: "RESTful API for managing products (GDG LASU Bootcamp 3.0 Backend Capstone)",
+    },
+    servers: [
+      {
+        url: "https://amuro-backend-capstone.onrender.com",
+        description: "Production Server (Render)",
+      },
+      {
+        url: `http://localhost:${PORT}`,
+        description: "Local Development Server",
+      },
+    ],
+  },
+  apis: ["./routes/*.js"],
+};
+
+const swaggerSpec = swaggerJsdoc(swaggerOptions);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 app.get("/", (req, res) => {
   res.send("Welcome to the Product Management API 🛒");
 });
 
-// Connect the product routes
 app.use("/api/products", productRoutes);
 
-// Any route that doesn't exist
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
 
-// Connect to the database first, then start the server
 connectDB().then(() => {
   app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
