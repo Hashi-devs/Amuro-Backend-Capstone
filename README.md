@@ -1,4 +1,4 @@
-# amuro-product-management-api
+# amuro-backend-capstone
 GDG Backend Dev Assignment 2
 
 A simple product management API built with Node.js, Express, MongoDB Atlas and Mongoose.
